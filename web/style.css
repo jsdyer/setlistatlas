@@ -146,3 +146,49 @@ h1 {font-size:clamp(2.5rem,5.5vw,4.4rem);line-height:1.06;letter-spacing:-.061em
 }
 #score .spotlight {display:block;text-align:left;font-size:.9rem;color:var(--lime);margin-top:.65rem;padding:.38rem .63rem;border-color:#716b81;background:transparent}
 #score .spotlight:hover {text-decoration:underline}
+/* Keep the show selection in place when a listener crosses to the record catalogue. */
+.views {border-bottom:1px solid var(--line);margin-bottom:1rem}
+.views a {padding:.45rem .35rem .72rem;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;font-weight:700}
+.views a[aria-current] {color:var(--lime);border-color:var(--lime)}
+.views a:hover {text-decoration:underline}
+#tabs {flex-wrap:wrap}
+#tourPair {margin:.35rem auto;width:100%}
+#tourYears,#artistExamples {gap:.32rem}
+#tourYears button,#artistExamples button {padding:.36rem .55rem;font-size:.82rem;border-radius:1.5rem}
+#albumDesk {scroll-margin-top:.75rem}
+#artists,#releases,#studio {overflow-y:auto;max-height:27rem;scrollbar-width:thin}
+#artists button,#releases button {display:block;text-align:left;width:100%;margin-bottom:.32rem}
+#artists small {display:block;font-weight:400}
+#albumHeading {letter-spacing:-.025em;line-height:1.15}
+#albumDesk .ticket>strong {color:var(--axis)}
+#albumDesk .ticket {margin:.18rem 0}
+#decades {display:grid;grid-template-columns:repeat(auto-fit,minmax(4.1rem,1fr));gap:.38rem;align-items:stretch;margin:.4rem 0}
+#decades button {position:relative;padding:.36rem .3rem .64rem;overflow:hidden;font-weight:500;font-variant-numeric:tabular-nums}
+#decades button b {display:block;font-size:1.14rem}
+#decades button::after {display:block;content:'';background:currentColor;position:absolute;bottom:0;height:5px;width:var(--bar);left:0}
+#releasesHeading {font-weight:700}
+#albumDesk .filters {display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#albumDesk .filters>* {min-width:0;margin:.35rem 0}
+#albumDesk .filters select {height:2.6rem}
+#releases button {display:grid;align-items:center;gap:.33rem .9rem;grid-template-columns:6rem 1fr auto}
+#releases time {font-variant-numeric:tabular-nums;font-size:.82rem}
+#releases time,#releases small {font-weight:450}
+#trackMatches {padding:1rem;border-radius:.7rem;background:var(--bed);margin:1rem 0;scroll-margin-top:1rem}
+#matchesCount {margin:.35rem 0 .6rem;font-size:.88rem}
+.songline {display:grid;grid-template-columns:1fr repeat(2,minmax(3.9rem,16%));gap:.3rem;padding:.46rem 0;border-top:1px solid var(--line);font-size:.93rem;align-items:baseline}
+.songline b {font-size:.85rem;text-align:right;color:var(--muted)}
+.songline b[data-side] {color:var(--axis)}
+@media(max-width:590px){
+  #albumDesk .filters {display:block}
+  #releases button {grid-template-columns:5.5rem 1fr;gap:.12rem .35rem}
+  #releases small {grid-column:2}
+  #artists {max-height:13.5rem}
+  #trackMatches {padding:.65rem}
+  .songline {grid-template-columns:1fr 3rem 3rem}
+  .views a {font-size:.91rem}
+  #tabs button {font-size:.8rem;padding:.58rem .24rem}
+}
+@media print {
+  .views {display:none}
+  #releases,#studio {max-height:none;overflow:visible}
+}

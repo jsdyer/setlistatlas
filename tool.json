@@ -1,7 +1,7 @@
 {
   "id": "setlistatlas",
   "title": "Setlist Atlas",
-  "description": "Compare two concerts by artist, city or tour. See which songs stayed, moved or made the encore.",
+  "description": "Compare concert setlists across cities and tours. See which songs moved, made the encore or match an album.",
   "category": "media",
   "tags": [
     "music",
@@ -15,7 +15,13 @@
     "setlist.fm",
     "GeoNames",
     "Live Music Archive",
-    "Internet Archive"
+    "Internet Archive",
+    "album timelines",
+    "iTunes",
+    "discography",
+    "album tracks",
+    "Phish concerts",
+    "Phish.in"
   ],
   "icon": "disc-3",
   "url": "/setlistatlas/",
@@ -24,6 +30,6 @@
   "access": "browser",
   "data_info": {
     "mode": "live",
-    "detail": "Search Internet Archive recordings or setlist.fm concerts on demand. Optional city lookups use GeoNames via Open-Meteo."
+    "detail": "Search Internet Archive, setlist.fm and Phish.in on demand. Compare album tracks via iTunes Search. Optional city lookups use GeoNames via Open-Meteo."
   }
 }

@@ -2,6 +2,12 @@
 export const config = {
   archivePageSize: 15,
   cityCount: 12,
+  artistLimit: 12,
+  catalogueStore: 'CA',
+  artistExamples: ['Phish', 'The Tragically Hip', 'Radiohead', 'Taylor Swift'],
+  tourYears: ['1997','2000','2014','2024'],
+  tourPair: ['1997-12-30','1997-12-31'],
+
   archive: [
     ['Vancouver', 'Godspeed You! Black Emperor', 'Vancouver', ''],
     ['Edinburgh', 'Godspeed You! Black Emperor', 'Edinburgh', ''],

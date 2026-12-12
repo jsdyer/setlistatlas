@@ -1,3 +1,5 @@
+import {phishRequest,phishShow} from './catalogue.mjs'
+import {installAlbums} from './albums.mjs'
 import {config} from './config.mjs'
 import {archiveID,archiveShow,catalogueQuery,compare,concertShow,eventDate,extractTracks,manual,movements,cleanNumber,setlistLink} from './model.mjs'
 
@@ -87,14 +89,22 @@ function fill([label,artist,city,date]) {
 }
 function switchTo(which) {
   if(loading) return
-  if(tab!=='paste') submitted.set(tab,Object.fromEntries(new FormData(form)))
+  if(tab==='archive'||more()) submitted.set(tab,Object.fromEntries(new FormData(form)))
   tab=which
   pressed('tabs','tab',tab)
   $('paste').hidden=tab!=='paste'
   $('live').hidden=tab==='paste'
+  form.hidden=tab==='phish'
+  $('tourSearch').hidden=tab!=='phish'
+  document.querySelector('.pages').hidden=tab==='phish'
   $('browse').hidden=true
   results=[]; pager=null
   if(tab==='paste') return
+  if(tab==='phish'){
+    $('service').replaceChildren('The year and each selected show date go to ',link('https://phish.in/','Phish.in'),'.')
+    notice('Choose a year, then select two recordings. You can change years between picks.')
+    return
+  }
   $('specific').hidden=!more()
   for(const input of $('specific').querySelectorAll('input')) input.disabled=!more()
   $('filters').open=false
@@ -110,7 +120,55 @@ function switchTo(which) {
   $('filters').open=!!(saved?.venueName || saved?.tourName || saved?.countryCode || saved?.date)
   notice('Choose two shows, even from different searches.')
 }
-$('tabs').onclick=e=>{if(e.target.dataset.tab && e.target.dataset.tab!==tab) switchTo(e.target.dataset.tab)}
+$('tabs').onclick=e=>{
+  const target=e.target.dataset.tab
+  if(target && target!==tab){
+    switchTo(target)
+    if(target==='phish'||location.hash==='#phish') history.replaceState(null,'',target==='phish'?'#phish':'#shows-view')
+  }
+}
+$('tourYear').value=config.tourYears[0]||''
+$('tourYears').replaceChildren(...config.tourYears.map(y=>button(y,()=>{$('tourYear').value=y})))
+$('tourPair').textContent='Try '+config.tourPair.map(eventDate).join(' & ')
+async function phishTracks(date){
+  const data=await get(phishRequest(date))
+  const show=phishShow(data,new Date().toISOString(),date)
+  if(!show.tracks.length) throw new Error('No named tracks.')
+  return show
+}
+$('tourPair').onclick=async ()=>{
+  if(loading)return
+  busy(true)
+  notice('Reading two shows from Phish.in…')
+  try{
+    const [a,b]=config.tourPair
+    const next=[await phishTracks(a),await phishTracks(b)]
+    pair=next
+    resetPair()
+    notice('Both dates selected. Choose another year or try Album timeline.')
+    reveal()
+  }catch{notice('Could not load both recordings. Your comparison is unchanged.')}
+  finally{busy(false)}
+}
+$('tourSearch').onsubmit=async e=>{
+  e.preventDefault()
+  if(loading)return
+  const y=$('tourYear').value
+  busy(true)
+  notice('Looking for Phish concerts…')
+  $('browse').hidden=true
+  try {
+    const data=await get(phishRequest(y))
+    const now=new Date().toISOString()
+    results=data.shows.filter(s=>s.date?.startsWith(y+'-')).map(s=>phishShow(s,now))
+    if(!results.length){notice('No recordings listed for this year. Try another year.');return}
+    $('filter').value=''
+    $('browse').hidden=false
+    showResults()
+    notice(results.length+' of '+data.total_entries+' shows in '+y+' · '+stamp(now)+'. Filter by date, city, tour or venue.')
+  }catch{notice('Phish.in is unavailable for this year. Try a different year or another source.')}
+  finally{busy(false)}
+}
 
 function readQuery(){
   const q=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]).filter(([,v])=>v))
@@ -124,7 +182,7 @@ function readQuery(){
 }
 function busy(state) {
   loading=state
-  for(const b of document.querySelectorAll('#go,#clearSearch,#tabs button,#presets button,#results button,#examples,#swap,#prev,#next')) b.disabled=state||b.dataset.blocked==='true'
+  for(const b of document.querySelectorAll('#go,#clearSearch,#tourSearch button,#tourYear,#tabs button,#presets button,#results button,#examples,#swap,#prev,#next')) b.disabled=state||b.dataset.blocked==='true'
   $('live').setAttribute('aria-busy',state)
 }
 const stamp=date=>date?.replace('T',' ').slice(0,16)+' UTC'
@@ -163,7 +221,8 @@ $('filter').oninput=showResults
 
 function credit(show) {
   const credit=node('span','','credit')
-  if(show.source==='archive') credit.append(link(show.url,'Internet Archive'))
+  if(show.source==='phish') credit.append(link(show.url,'Phish.in'))
+  else if(show.source==='archive') credit.append(link(show.url,'Internet Archive'))
   else if(show.source==='concerts') {
     credit.append(link(show.url,'Setlist on setlist.fm'))
     if(show.artistURL) credit.append(' · ',link(setlistLink(show.artistURL),'Artist'))
@@ -178,7 +237,7 @@ function showResults() {
   box.replaceChildren()
   const term=$('filter').value.trim().toLowerCase()
   for(const show of results){
-    if(!(caption(show)+' '+dateArtist(show)).toLowerCase().includes(term)) continue
+    if(!(caption(show)+' '+dateArtist(show)+' '+show.date).toLowerCase().includes(term)) continue
     const row=node('article')
     row.append(node('strong',dateArtist(show)),node('p',caption(show)),credit(show))
     const actions=node('div','','buttons')
@@ -189,7 +248,7 @@ function showResults() {
       b.disabled=loading
       actions.append(b)
     })
-    actions.append(node('small',more()?(show.tracks.length?show.tracks.length+' titles':'No titles yet'):show.id))
+    actions.append(node('small',more()?(show.tracks.length?show.tracks.length+' titles':'No titles yet'):show.source==='phish'?'Phish.in':show.id))
     row.append(actions)
     box.append(row)
   }
@@ -201,6 +260,10 @@ async function pick(side,show) {
   if($('examples').value==='custom' && pair[1-side]?.url===show.url) return notice('That show is already on the other side. Pick another one.')
   busy(true)
   try{
+    if(show.source==='phish') {
+      notice('Reading Phish.in track titles…')
+      show=await phishTracks(show.date)
+    }
     if(show.source==='archive') {
       notice('Reading track titles…')
       const m=await get('https://archive.org/metadata/'+show.id)
@@ -217,6 +280,7 @@ async function pick(side,show) {
   finally{busy(false)}
 }
 function reveal() {
+  if($('showDesk').hidden)return
   $('compare').focus({preventScroll:true})
   $('compare').scrollIntoView({block:'start'})
 }
@@ -255,6 +319,7 @@ function showPair() {
     anchor.href=url
     $('context').append(' · ',anchor)
   }
+  if(!$('albumDesk').hidden) updateAlbums()
   $('tapeBox').hidden=!pair.some(s=>s?.tracks.some(t=>t.tape))
 }
 function resetPair(choice='custom') {
@@ -318,7 +383,7 @@ function draw() {
         const to=stats.lists[1-i].filter(r=>r.key===t.key).map(r=>r.position)
         pick.append(node('small','→ '+cards[1-i]+to.join(', '),'match'))
       }
-      const note=[t.part,t.encore?'Encore '+t.encore:'',t.tape?'Tape':''].filter(Boolean)
+      const note=[t.part,t.encore&&t.encore!==true?'Encore '+t.encore:'',t.tape?'Tape':''].filter(Boolean)
       if(note.length) pick.append(node('small',note.join(' · '),'trackNote'))
       row.append(pick)
       if(t.cover) row.append('Cover of ',artist(t.cover))
@@ -343,12 +408,31 @@ function draw() {
   }
   select(selected)
   $('sourceLine').replaceChildren()
-  pair.forEach((s,i)=>{if(s?.url) $('sourceLine').append(link(s.url,cards[i]+' · '+(s.source==='concerts'?'setlist.fm':'Internet Archive')),'  ')})
+  pair.forEach((s,i)=>{if(s?.url) $('sourceLine').append(link(s.url,cards[i]+' · '+(s.source==='concerts'?'setlist.fm':s.source==='phish'?'Phish.in':'Internet Archive')),'  ')})
 }
 $('modes').onclick=e=>{if(e.target.dataset.view){view=e.target.dataset.view;selected='';draw()}}
 $('song').oninput=()=>{selected='';draw()}
 $('tape').onchange=draw
+const updateAlbums=installAlbums({$,node,button,link,get,stamp,credit,getPair:()=>pair})
+function viewFromHash(){
+  const albums=location.hash==='#albums'
+  $('albumDesk').hidden=!albums
+  $('showDesk').hidden=albums
+  for(const id of ['albumView','showView']){
+    if((id==='albumView')===albums) $(id).setAttribute('aria-current','page')
+    else $(id).removeAttribute('aria-current')
+  }
+  if(albums) updateAlbums()
+  if(location.hash==='#phish' && tab!=='phish') switchTo('phish')
+}
 switchTo('archive')
+window.addEventListener('hashchange',()=>{
+  viewFromHash()
+  if(['#albums','#shows-view','#phish'].includes(location.hash)){
+    document.querySelector('.views').scrollIntoView({block:'start'})
+  }
+})
+viewFromHash()
 async function start(){
   const rows=await get('./opening.json')
   const byID=new Map(rows.map(({meta,tracks})=>[meta.identifier,archiveShow(meta,tracks)]))
@@ -363,6 +447,7 @@ async function start(){
     resetPair(select.value)
   }
   const readLink=()=>{
+    if(!location.hash.startsWith('#pair='))return false
     const [a,b]=location.hash.replace(/^#pair=/,'').split(',')
     const index=config.pairs.findIndex(([,l,r])=>l===a&&r===b||l===b&&r===a)
     if(index<0) return false

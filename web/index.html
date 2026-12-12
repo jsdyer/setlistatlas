@@ -23,16 +23,28 @@
       <div class="record" aria-hidden="true"></div>
     </div>
     <noscript>Enable JavaScript to compare songs. Explore recordings at <a href="https://archive.org/details/etree">Live Music Archive</a> or concerts at <a href="https://www.setlist.fm/">setlist.fm</a>.</noscript>
-    <div class="workspace">
+    <nav class="buttons views" aria-label="Explore Setlist Atlas">
+      <a id="showView" href="#shows-view" aria-current="page">Compare shows</a>
+      <a id="albumView" href="#albums">Album timeline</a>
+    </nav>
+    <div id="showDesk" class="workspace">
     <section class="picker" id="find" aria-labelledby="findHeading">
       <h2 id="findHeading">Find a show</h2>
       <nav id="tabs" aria-label="Choose a source">
         <button type="button" data-tab="archive" aria-pressed="true">Recordings</button>
         <button type="button" data-tab="concerts" aria-pressed="false">setlist.fm</button>
+        <button type="button" data-tab="phish" aria-pressed="false">Phish.in</button>
         <button type="button" data-tab="paste" aria-pressed="false">Paste</button>
       </nav>
       <div id="live">
       <p id="service" class="small"></p>
+      <form id="tourSearch" autocomplete="off" hidden>
+        <div id="tourYears" class="buttons"></div>
+        <label>Phish concert year<input id="tourYear" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required></label>
+        <button class="primary">Find Phish shows</button>
+        <button type="button" id="tourPair"></button>
+        <p class="small">Then try <strong>A Picture of Nectar</strong> in Album timeline. Which songs did they play?</p>
+      </form>
       <form id="search" autocomplete="off">
         <div id="presets" class="buttons"></div>
         <label>Artist or band<input name="artistName" id="artist" maxlength="150" placeholder="Any artist"></label>
@@ -82,6 +94,7 @@
         <button id="swap" type="button">⇄ Swap</button>
       </div>
       <p id="context" class="small"></p>
+      <p class="small"><a href="#albums">Match these shows to an album →</a></p>
       <div id="shows" class="split"></div>
       <div id="score" aria-live="polite"></div>
       <div class="toolbar">
@@ -103,12 +116,51 @@
         <p>Overlap counts distinct titles on both lists divided by all distinct titles across the pair. Repeats count once in that score and keep their positions in the lists. Moved compares the first position of each shared title on A and B. Filtering rows leaves the score unchanged.</p>
         <p>Matching ignores case, extra spaces and leading track numbers such as “01 - ”. Different spellings, medleys and recording labels can hide a match. Identical titles can refer to different songs. A match tells you the title appeared in both lists.</p>
         <p>Archive rows are recording tracks. Intros, split songs and crowd noise may get their own titles. We use titled VBR MP3 tracks or, if missing, titled originals, sorted by track number when complete and unique. Otherwise we use the archive file order. A concert may have several recordings.</p>
-        <p>Fan submissions can be incomplete. Only setlist.fm marks encores and taped music here. Taped music is initially excluded. Repeated show dates can include opening acts.</p>
+        <p>Fan submissions can be incomplete. The setlist.fm and Phish.in feeds mark encores. Only setlist.fm marks taped music here. Taped music is initially excluded. Repeated show dates can include opening acts.</p>
       </details>
     </section>
     </div>
+    <div id="albumDesk" class="workspace" hidden>
+      <section class="picker" aria-labelledby="artistHeading">
+        <h2 id="artistHeading">Find releases</h2>
+        <div id="artistExamples" class="buttons"></div>
+        <form id="artistSearch" autocomplete="off">
+          <label>Artist or band<input type="search" id="artistName" required maxlength="150" placeholder="Any artist"></label>
+          <label>Store country code<input id="store" maxlength="2" pattern="[A-Za-z]{2}" placeholder="CA, US, GB…" required></label>
+          <button class="primary">Find artists</button>
+        </form>
+        <p class="small">Search sends the name and country to <a href="https://performance-partners.apple.com/search-api">Apple’s iTunes Search API</a>. Selecting a result sends its ID and country. Concerts and pasted lists stay in this tab.</p>
+        <p id="catalogueNote" class="small" role="status"></p>
+        <div id="artists"></div>
+      </section>
+      <section class="board" aria-labelledby="albumHeading">
+        <h2 id="albumHeading" tabindex="-1">Which album tracks appeared live?</h2>
+        <p class="small">Find an artist and select a release to check its track titles against shows A and B. <a href="#shows-view">Change the shows</a> at any time.</p>
+        <div id="reference" class="split"></div>
+        <p id="timelineHelp" class="small">Try <a href="#phish">two Phish concerts</a>, then look up Phish here. Or explore any artist’s releases without matching shows.</p>
+        <div id="discography" hidden>
+          <div id="releaseCredit" class="small"></div>
+          <section id="trackMatches" hidden aria-labelledby="recordName">
+            <h3 id="recordName" tabindex="-1"></h3>
+            <p id="matchesCount" role="status"></p>
+            <label class="check" id="matchCheck"><input type="checkbox" id="matchedOnly"> Only titles found in a show</label>
+            <div id="studio"></div>
+            <p class="small">A and B show positions in each concert. Exact titles can refer to different recordings or covers. A dash means no matching title. Spelling and alternate versions can hide matches. The taped music setting follows Compare shows.</p>
+            <button id="closeTracks">Back to releases</button>
+          </section>
+          <div id="releasesHeading" tabindex="-1">Releases by decade</div>
+          <div id="decades" class="buttons"></div>
+          <div class="filters">
+            <label>Filter release titles<input type="search" id="releaseText" placeholder="Any title"></label>
+            <label>Release dates<select id="period"></select></label>
+          </div>
+          <p id="releaseCount" class="small" role="status"></p>
+          <div id="releases"></div>
+        </div>
+      </section>
+    </div>
     <!-- common-use-links -->
-    <aside id="privacy">Searches use <a href="https://archive.org/details/etree">Internet Archive’s Live Music Archive</a> or <a href="https://www.setlist.fm/">concert setlists on setlist.fm</a>. Each search sends the fields shown to that service. The CoolCode concert connection uses short-lived rate limits. Comparisons stay in this tab. Reload to clear them.</aside>
+    <aside id="privacy">Show searches use <a href="https://archive.org/details/etree">Internet Archive</a>, <a href="https://www.setlist.fm/">setlist.fm</a> or <a href="https://phish.in/">Phish.in</a>. Album searches use iTunes. Each search sends the fields shown to that service. The CoolCode concert connection uses short-lived rate limits. Comparisons stay in this tab. Reload to clear them.</aside>
   </main>
   <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>
   </div>
