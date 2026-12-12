@@ -1,40 +1,116 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Compare concert setlists across cities and tours · CoolCode</title>
+  <link rel="icon" href="./record.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <div class="wrap">
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="intro">
+      <h1>{{TITLE}}</h1>
+      <p>{{DESCRIPTION}}</p>
+      {{COMMITMENTS}}
+      <div class="record" aria-hidden="true"></div>
+    </div>
+    <noscript>Enable JavaScript to compare songs. Explore recordings at <a href="https://archive.org/details/etree">Live Music Archive</a> or concerts at <a href="https://www.setlist.fm/">setlist.fm</a>.</noscript>
+    <div class="workspace">
+    <section class="picker" id="find" aria-labelledby="findHeading">
+      <h2 id="findHeading">Find a show</h2>
+      <nav id="tabs" aria-label="Choose a source">
+        <button type="button" data-tab="archive" aria-pressed="true">Recordings</button>
+        <button type="button" data-tab="concerts" aria-pressed="false">setlist.fm</button>
+        <button type="button" data-tab="paste" aria-pressed="false">Paste</button>
+      </nav>
+      <div id="live">
+      <p id="service" class="small"></p>
+      <form id="search" autocomplete="off">
+        <div id="presets" class="buttons"></div>
+        <label>Artist or band<input name="artistName" id="artist" maxlength="150" placeholder="Any artist"></label>
+        <div class="line">
+          <label>City<input name="cityName" id="city" maxlength="150" placeholder="Any city"></label>
+          <label class="year">Year<input inputmode="numeric" name="year" id="year" placeholder="Any" pattern="[0-9]{4}" maxlength="4"></label>
+        </div>
+        <details id="filters">
+          <summary>More filters</summary>
+          <label>Venue<input name="venueName" maxlength="150" placeholder="Any venue"></label>
+          <div id="specific" hidden>
+            <label>Tour<input name="tourName" maxlength="150" placeholder="Any tour"></label>
+            <label>Country code<input name="countryCode" maxlength="2" placeholder="e.g. GB or CA" pattern="[a-zA-Z]{2}"></label>
+            <p class="small">To distinguish cities, enter a city above. Find places sends the city and country code to <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a> (<a href="https://www.geonames.org/">GeoNames</a>).</p>
+            <button id="resolve" type="button">Find places</button>
+            <p class="small" id="placeNote" role="status"></p>
+            <label hidden id="placeBox">Exact city<select id="place"></select></label>
+          </div>
+          <label>Exact date, overriding year<input type="date" name="date"></label>
+        </details>
+        <div class="line"><button class="primary" type="submit" id="go">Search recordings</button>
+        <button id="clearSearch" type="button">Clear</button></div>
+      </form>
+      <p id="status" class="small" role="status">Pick two recordings, or try a sample pair.</p>
+      <div id="browse" hidden>
+        <label>Filter these results<input id="filter" placeholder="Artist, city or venue"></label>
+        <div id="results"></div>
+        <div class="line pages">
+          <button id="prev" type="button">Previous</button><span id="page"></span><button id="next" type="button">Next</button>
+        </div>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      </div>
+      <form id="paste" hidden autocomplete="off">
+        <p class="small">Enter one title per line in concert order. Pasted lists stay in this tab.</p>
+        <label>First show<input id="titleA" placeholder="Show A" maxlength="100"></label>
+        <label>First setlist<textarea id="songsA" rows="5" required maxlength="40000"></textarea></label>
+        <label>Second show<input id="titleB" placeholder="Show B" maxlength="100"></label>
+        <label>Second setlist<textarea id="songsB" rows="5" required maxlength="40000"></textarea></label>
+        <button class="primary">Compare my lists</button>
+        <p role="status" id="pasteStatus"></p>
+      </form>
     </section>
+    <section class="board" id="compare" tabindex="-1" aria-label="Compare concerts">
+      <div class="lead">
+        <label for="examples">Try a pair</label>
+        <select id="examples"></select>
+        <button id="swap" type="button">⇄ Swap</button>
+      </div>
+      <p id="context" class="small"></p>
+      <div id="shows" class="split"></div>
+      <div id="score" aria-live="polite"></div>
+      <div class="toolbar">
+        <div id="modes" class="buttons">
+          <button data-view="all" aria-pressed="true">All</button>
+          <button data-view="shared" aria-pressed="false">Shared</button>
+          <button data-view="moved" aria-pressed="false">Moved</button>
+          <button data-view="unique" aria-pressed="false">One night only</button>
+          <button data-view="encore" aria-pressed="false">Encores</button>
+        </div>
+        <input type="search" id="song" aria-label="Filter titles" placeholder="Find a title">
+      </div>
+      <label class="check" hidden id="tapeBox"><input id="tape" type="checkbox"> Include taped music</label>
+      <p id="hint" role="status" class="small"></p>
+      <div class="split" id="tracks"></div>
+      <p id="sourceLine" class="small"></p>
+      <details id="method">
+        <summary>How are songs matched?</summary>
+        <p>Overlap counts distinct titles on both lists divided by all distinct titles across the pair. Repeats count once in that score and keep their positions in the lists. Moved compares the first position of each shared title on A and B. Filtering rows leaves the score unchanged.</p>
+        <p>Matching ignores case, extra spaces and leading track numbers such as “01 - ”. Different spellings, medleys and recording labels can hide a match. Identical titles can refer to different songs. A match tells you the title appeared in both lists.</p>
+        <p>Archive rows are recording tracks. Intros, split songs and crowd noise may get their own titles. We use titled VBR MP3 tracks or, if missing, titled originals, sorted by track number when complete and unique. Otherwise we use the archive file order. A concert may have several recordings.</p>
+        <p>Fan submissions can be incomplete. Only setlist.fm marks encores and taped music here. Taped music is initially excluded. Repeated show dates can include opening acts.</p>
+      </details>
+    </section>
+    </div>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <aside id="privacy">Searches use <a href="https://archive.org/details/etree">Internet Archive’s Live Music Archive</a> or <a href="https://www.setlist.fm/">concert setlists on setlist.fm</a>. Each search sends the fields shown to that service. The CoolCode concert connection uses short-lived rate limits. Comparisons stay in this tab. Reload to clear them.</aside>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>
+  </div>
 </body>
 </html>

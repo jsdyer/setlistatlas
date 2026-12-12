@@ -1,0 +1,138 @@
+[
+  {
+    "meta": {
+      "coverage": "Vancouver, BC",
+      "creator": "Godspeed You! Black Emperor",
+      "date": "2011-02-16T00:00:00Z",
+      "identifier": "gybe2011-02-16.dpa4061.flac",
+      "title": "Godspeed You! Black Emperor Live at Vogue Theatre on 2011-02-16",
+      "venue": "Vogue Theatre"
+    },
+    "tracks": [
+      "Intro/Hope Drone",
+      "Storm",
+      "Static",
+      "Albanian",
+      "World Police and Friendly Fire",
+      "Dead Metheny",
+      "Rockets Fall on Rocket Falls",
+      "BBF3"
+    ]
+  },
+  {
+    "meta": {
+      "coverage": "Glasgow, UK",
+      "creator": "Godspeed You! Black Emperor",
+      "date": "2010-12-08T00:00:00Z",
+      "identifier": "gybe2010-12-08",
+      "title": "Godspeed You! Black Emperor Live at Barrowland on 2010-12-08",
+      "venue": "Barrowland"
+    },
+    "tracks": [
+      "01 - Hope Drone",
+      "02 - Albanian",
+      "03 - Gathering Storm",
+      "04 - Moya",
+      "05 - Chart #3 - World Police and Friendly Fire",
+      "06 - Rockets Fall on Rocket Falls",
+      "07 - The Cowboy",
+      "08 - Sad Mafioso"
+    ]
+  },
+  {
+    "meta": {
+      "coverage": "Edinburgh, UK",
+      "creator": "Godspeed You! Black Emperor",
+      "date": "2016-08-08T00:00:00Z",
+      "identifier": "gybe2016-08-08",
+      "title": "Godspeed You! Black Emperor Live at Playhouse on 2016-08-08",
+      "venue": "Playhouse"
+    },
+    "tracks": [
+      "Anthem for No State (part 1) > Untitled",
+      "Kicking Horse on Broken Hill",
+      "Bosses Hang (section)",
+      "Dead Metheny",
+      "untitled",
+      "The Sad Mafioso (part 2)",
+      "Behemoth (part 2)"
+    ]
+  },
+  {
+    "meta": {
+      "coverage": "Edinburgh, UK",
+      "creator": "Godspeed You! Black Emperor",
+      "date": "2016-08-09T00:00:00Z",
+      "identifier": "gybe2016-08-09",
+      "title": "Godspeed You! Black Emperor Live at Playhouse on 2016-08-09",
+      "venue": "Playhouse"
+    },
+    "tracks": [
+      "Anthem for No State (part 1) > Untitled",
+      "Kicking Horse on Broken Hill",
+      "Bosses Hang (section)",
+      "Dead Metheny",
+      "untitled",
+      "The Sad Mafioso (part 2)",
+      "Behemoth (part 2)"
+    ]
+  },
+  {
+    "meta": {
+      "coverage": "Edinburgh, UK",
+      "creator": "Godspeed You! Black Emperor",
+      "date": "2016-08-10T00:00:00Z",
+      "identifier": "gybe2016-08-10",
+      "title": "Godspeed You! Black Emperor Live at Playhouse on 2016-08-10",
+      "venue": "Playhouse"
+    },
+    "tracks": [
+      "Drone Intro",
+      "Gathering Storm",
+      "Bosses Hang",
+      "Behemoth",
+      "The Sad Mafioso"
+    ]
+  },
+  {
+    "meta": {
+      "coverage": "Vancouver, BC",
+      "creator": "Godspeed You! Black Emperor",
+      "date": "2025-05-10T00:00:00Z",
+      "identifier": "gybe2025-05-10.mtx",
+      "title": "Godspeed You Black Emperor! Live at Vogue Theatre on 2025-05-10",
+      "venue": "Vogue Theatre"
+    },
+    "tracks": [
+      "Hope Drone",
+      "Sun Is a Hole Sun Is Vapors",
+      "Babys in a Thundercloud",
+      "Raindrops Cast in Lead",
+      "Fire at Static Valley",
+      "Pale Spectator Takes Photographs",
+      "Cliff",
+      "Albanian"
+    ]
+  },
+  {
+    "meta": {
+      "coverage": "Vancouver, BC",
+      "creator": "Godspeed You! Black Emperor",
+      "date": "2025-05-11T00:00:00Z",
+      "identifier": "gybe2025-05-11.mtx",
+      "title": "Godspeed You! Black Emperor Live at Vogue Theatre on 2025-05-11",
+      "venue": "Vogue Theatre"
+    },
+    "tracks": [
+      "Hope Drone",
+      "Sun Is a Hole Sun Is Vapors",
+      "Babys in a Thundercloud",
+      "Raindrops Cast in Lead",
+      "Fire at Static Valley",
+      "Pale Spectator Takes Photographs",
+      "Chart #3",
+      "World Police and Friendly Fire",
+      "The Sad Mafioso"
+    ]
+  }
+]

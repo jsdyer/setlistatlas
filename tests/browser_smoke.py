@@ -1,16 +1,14 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Exercise concert comparisons at desktop and phone widths without live requests."""
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -23,71 +21,67 @@ def main():
     screenshots.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
         shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
         server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_BIN"))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                for mode in ("light", "dark"):
-                    page.emulate_media(color_scheme=mode)
-                    for theme in ("forest", "clay", "orchid", "lagoon", "cobalt"):
-                        ratios = page.evaluate("""theme => {
-                          document.documentElement.dataset.theme = theme;
-                          function luminance(rgb) {
-                            const values = rgb.match(/[0-9]+/g).slice(0,3).map(n => n/255)
-                              .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-                            return .2126*values[0]+.7152*values[1]+.0722*values[2];
-                          }
-                          return [['body','body'],['#status','section'],['#input','#input'],['#sample','#sample']]
-                            .map(([fg,bg]) => {
-                              const a=luminance(getComputedStyle(document.querySelector(fg)).color);
-                              const b=luminance(getComputedStyle(document.querySelector(bg)).backgroundColor);
-                              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-                            });
-                        }""", theme)
-                        assert min(ratios) >= 4.5, (theme, mode, ratios)
-                assert not errors, errors
+                page.set_default_timeout(4500)
+                page.wait_for_selector('#score strong')
+                assert page.locator('#score strong').inner_text()=='14% overlap'
+                page.screenshot(path=str(screenshots/'desktop.png'),full_page=True)
+                page.click('[data-view="shared"]')
+                assert page.locator('.row').count()==4
+                page.locator('.row button').first.click()
+                assert 'A #4' in page.locator('#hint').inner_text()
+                page.select_option('#examples','1')
+                assert page.locator('#score strong').inner_text()=='55% overlap'
+                page.set_viewport_size({'width':375,'height':840})
+                page.reload()
+                page.wait_for_selector('#score strong')
+                assert page.locator('#go').bounding_box()['y'] < 840
+                page.screenshot(path=str(screenshots/'phone.png'),full_page=True)
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.route('https://archive.org/advancedsearch*',lambda r:r.fulfill(json={'response':{'numFound':1,'docs':[
+                    {'identifier':'recording','creator':'Example band','coverage':'Glasgow','date':'2024-01-02'}]}}))
+                page.route('https://archive.org/metadata/recording',lambda r:r.fulfill(json={'files':[
+                    {'title':'Three','format':'VBR MP3','track':1}]}))
+                page.fill('#artist','Example band')
+                page.click('#go')
+                page.click('#results [data-side=A]')
+                page.wait_for_selector('#tracks [data-side=A] .row')
+                page.click('[data-tab=concerts]')
+                page.route('https://geocoding-api.open-meteo.com/**',lambda r:r.fulfill(json={'results':[
+                    {'id':123,'name':'Edinburgh','admin1':'Scotland','country_code':'GB'}]}))
+                page.click('#presets button:nth-child(2)')
+                page.click('#filters summary')
+                page.click('#resolve')
+                page.select_option('#place','123')
+                def lookup(route):
+                    assert route.request.post_data_json=={'artistName':'Taylor Swift','year':'2024','cityId':'123','p':'1'}
+                    route.fulfill(json={'fetched_at':'2026-01-02T01:00:00Z','data':{'total':1,'itemsPerPage':20,'setlist':[{
+                        'artist':{'name':'Artist'},'eventDate':'02-01-2024','url':'https://www.setlist.fm/setlist/test',
+                        'sets':{'set':[{'encore':1,'song':[{'name':'Three'}]}]}}]}})
+                page.route('**/api/setlistatlas/search',lookup)
+                page.click('#go')
+                page.click('#results [data-side=B]')
+                assert page.locator('#score strong').inner_text()=='100% overlap'
+                assert page.locator('#shows a[href^="https://www.setlist.fm/setlist/"]').count()==1
+                page.click('[data-tab=paste]')
+                page.fill('#songsA','<script>test()\u003c/script>\nThree')
+                page.fill('#songsB','Three')
+                page.click('#paste button')
+                assert page.locator('#score strong').inner_text()=='50% overlap'
+                assert page.locator('#tracks script').count()==0
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                assert not errors,errors
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
         finally:
             server.shutdown()
 
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

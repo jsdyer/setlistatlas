@@ -1,16 +1,29 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "setlistatlas",
+  "title": "Setlist Atlas",
+  "description": "Compare two concerts by artist, city or tour. See which songs stayed, moved or made the encore.",
+  "category": "media",
+  "tags": [
+    "music",
+    "concerts",
+    "setlists",
+    "songs",
+    "venues",
+    "tours",
+    "cities",
+    "live shows",
+    "setlist.fm",
+    "GeoNames",
+    "Live Music Archive",
+    "Internet Archive"
+  ],
+  "icon": "disc-3",
+  "url": "/setlistatlas/",
+  "source": "https://github.com/jsdyer/setlistatlas",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "live",
+    "detail": "Search Internet Archive recordings or setlist.fm concerts on demand. Optional city lookups use GeoNames via Open-Meteo."
   }
 }
