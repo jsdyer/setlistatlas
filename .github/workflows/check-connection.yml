@@ -1,0 +1,39 @@
+name: Check concert service
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  setlist:
+    if: github.repository == 'jsdyer/setlistatlas' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the GitHub copy of the key and the search response shape
+        env:
+          ACCESS: ${{ secrets.SETLIST_FM_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import http.client, json, os, sys
+          key = os.getenv('ACCESS','').strip()
+          if not key:
+              sys.exit('Missing repository secret')
+          conn = http.client.HTTPSConnection('api.setlist.fm', timeout=20)
+          try:
+              conn.request('GET', '/rest/1.0/search/setlists?artistName=Taylor%20Swift&cityName=Vancouver&year=2024',
+                           headers={'Accept':'application/json','Accept-Language':'en','x-api-key':key,
+                                    'User-Agent':'CoolCode Setlist Atlas/1.0 (+https://coolcode.ca/setlistatlas/)'})
+              res = conn.getresponse()
+              print('Service returned HTTP', res.status)
+              if res.status != 200:
+                  sys.exit('Search unavailable')
+              content = json.loads(res.read(2000000))
+              shows = content.get('setlist', [])
+              if not any(row.get('url') and row.get('venue',{}).get('city') and row.get('artist',{}).get('name') and
+                         any(section.get('song') for section in row.get('sets',{}).get('set',[])) for row in shows):
+                  sys.exit('Expected concert fields were absent')
+              print('Found concert, artist, venue, songs and source link. No event data retained.')
+          except Exception:
+              sys.exit('Could not validate the response')
+          finally:
+              conn.close()
+          PY
