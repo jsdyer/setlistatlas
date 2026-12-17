@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {appleRequest,parseArtists,parseReleases,parseSongs,matchTracks,decades,releasesInRange,phishRequest,phishShow} from '../web/catalogue.mjs'
+import {albumPreset,appleRequest,parseArtists,parseReleases,parseSongs,matchTracks,decades,releasesInRange,phishRequest,phishShow} from '../web/catalogue.mjs'
 import {compare,manual} from '../web/model.mjs'
 
 test('Artist search accepts bands and stores outside the presets. No setlist fields leave the page.',()=>{
@@ -48,4 +48,14 @@ test('Phish.in joins a whole year to show dates, orders songs and preserves enco
   assert.ok(record.tracks[1].encore)
   assert.equal(record.tracks[1].part,'Encore 2')
   assert.equal(record.city,'City')
+})
+
+test('Album links prefill a single intact artist, never a request or an artist ID',()=>{
+  const artist='Beyoncé & A+B #1'
+  const hash='#albums&'+new URLSearchParams({artist,store:'jp'})
+  assert.deepEqual(albumPreset(hash),{artist,store:'JP'})
+  assert.deepEqual(albumPreset('#albums&artist=Rush'),{artist:'Rush',store:undefined})
+  for(const value of ['#albums','#pair=one,two','#albums&artist=%0A','#albums&artist='+('A'.repeat(151)),hash+'&artist=x',hash+'&store=ca','#albums&artist=Rush&store=1A','#albums&artist=X%00X']) {
+    assert.equal(albumPreset(value),null)
+  }
 })

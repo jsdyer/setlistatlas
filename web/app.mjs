@@ -1,4 +1,4 @@
-import {phishRequest,phishShow} from './catalogue.mjs'
+import {albumPreset,phishRequest,phishShow} from './catalogue.mjs'
 import {installAlbums} from './albums.mjs'
 import {config} from './config.mjs'
 import {archiveID,archiveShow,catalogueQuery,compare,concertShow,eventDate,extractTracks,manual,movements,cleanNumber,setlistLink} from './model.mjs'
@@ -415,7 +415,13 @@ $('song').oninput=()=>{selected='';draw()}
 $('tape').onchange=draw
 const updateAlbums=installAlbums({$,node,button,link,get,stamp,credit,getPair:()=>pair})
 function viewFromHash(){
-  const albums=location.hash==='#albums'
+  const incoming=albumPreset(location.hash)
+  const albums=location.hash==='#albums' || !!incoming
+  if(incoming){
+    $('artistName').value=incoming.artist
+    $('store').value=incoming.store || config.catalogueStore
+    $('catalogueNote').textContent='Choose Find artists to search the store, then check the artist name and ID.'
+  }
   $('albumDesk').hidden=!albums
   $('showDesk').hidden=albums
   for(const id of ['albumView','showView']){
@@ -428,7 +434,7 @@ function viewFromHash(){
 switchTo('archive')
 window.addEventListener('hashchange',()=>{
   viewFromHash()
-  if(['#albums','#shows-view','#phish'].includes(location.hash)){
+  if(albumPreset(location.hash) || ['#albums','#shows-view','#phish'].includes(location.hash)){
     document.querySelector('.views').scrollIntoView({block:'start'})
   }
 })

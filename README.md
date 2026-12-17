@@ -4,6 +4,7 @@ By Jeffrey Dyer · [Open the comparison](https://coolcode.ca/setlistatlas/)
 
 <!-- coolcode:guide -->
 Start with Godspeed You! Black Emperor in Vancouver and Glasgow. Choose Shared to see two matches among 14 distinct track titles, then try two consecutive nights in Vancouver. To compare your own shows, search Recordings or setlist.fm and choose Use A and Use B, even across different searches. Paste accepts two lists locally. In Phish.in try 30 and 31 December 1997, then look up Phish in Album timeline to match the shows to a release. Differences in spelling and recording cuts can hide matches.
+Music links from Chart Watch, Chart Time Machine and CanCon Atlas fill in Album timeline. Check the artist and store, then choose Find artists to search Apple.
 <!-- /coolcode:guide -->
 
 ## How to explore
@@ -15,6 +16,8 @@ Start with Godspeed You! Black Emperor in Vancouver and Glasgow. Choose Shared t
 - The percentage is the number of shared distinct titles divided by all distinct titles across the pair, rounded to a whole percent. The coloured bar splits this union into A only, both and B only. Repeats keep their row numbers and count once for overlap. Moves compare the first positions. Taped music starts excluded. Display filters leave the calculation unchanged.
 
 ## Try the album timeline
+
+[Open the Canadian catalogue for Rush](https://coolcode.ca/setlistatlas/#albums&artist=Rush&store=CA). A link uses the full artist credit and optional two-letter store code in the fragment. Choose **Find artists** to send the search. The link neither chooses a recording nor sends the name to Apple on arrival.
 
 1. Choose [Phish.in](https://coolcode.ca/setlistatlas/#phish) and try the pair of shows on 30 and 31 December 1997. For a different comparison enter any year and filter by city, date, tour or venue. Use A and Use B also work across years and across sources.
 2. Open [Album timeline](https://coolcode.ca/setlistatlas/#albums). Find Phish in the Canadian iTunes store. Select the artist, tap the 1990s and filter for **Nectar**. Pick [A Picture of Nectar](https://music.apple.com/ca/album/a-picture-of-nectar/396517973). Switch on Only titles found in a show to see the matched concert positions.

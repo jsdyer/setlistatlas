@@ -71,3 +71,16 @@ export function phishShow(d,at,expectedDate) {
   return {source:'phish',artist:'Phish',date:d.date,id:d.date,url:'https://phish.in/'+d.date,
     city:clean(d.venue?.location)||clean(d.venue?.city),venue:clean(d.venue_name),tour:clean(d.tour_name),tracks,fetched:at}
 }
+
+// Keep the full printed credit together. A link can only prepare an editable
+// search. It never chooses a namesake or makes an Apple request.
+export function albumPreset(hash) {
+  if(!hash.startsWith('#albums&') || hash.length>2200) return null
+  const p=new URLSearchParams(hash.slice(8))
+  const artist=p.get('artist')?.trim()
+  const store=p.get('store')
+  if(!artist || artist.length>150 || /[\p{Cc}\uFFFD]/u.test(artist) ||
+     p.getAll('artist').length!==1 || p.getAll('store').length>1 ||
+     (store!==null && !/^[a-z]{2}$/i.test(store))) return null
+  return {artist,store:store?.toUpperCase()}
+}

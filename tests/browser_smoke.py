@@ -146,6 +146,12 @@ def main():
                 assert 'Example City' in page.inner_text('#reference')
                 assert len(issued)==3
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/#albums&artist=Rush+%26+A%2BB&store=jp")
+                page.wait_for_selector('#artistName')
+                assert page.input_value('#artistName')=='Rush & A+B'
+                assert page.input_value('#store')=='JP'
+                assert len(issued)==3 and page.is_visible('#albumDesk')
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
                 assert not errors,errors
                 browser.close()
         finally:
